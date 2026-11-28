@@ -33,7 +33,8 @@ import { initTimeline } from './lib/timeline';
   /* ---------- Nav: scrolled state, mobile menu, current page ---------- */
   var nav=document.getElementById('nav');
   var onScrollNav=function(){ nav.classList.toggle('scrolled', window.scrollY>24); };
-  onScrollNav(); window.addEventListener('scroll', onScrollNav, {passive:true});
+  // First run in the next frame: scrollY read now would force a full-page layout mid-startup.
+  requestAnimationFrame(onScrollNav); window.addEventListener('scroll', onScrollNav, {passive:true});
   var burger=document.getElementById('burger'), menu=document.getElementById('mobileMenu');
   function closeMenu(){ if(menu){menu.classList.remove('open'); burger.setAttribute('aria-expanded','false');} }
   if(burger){ burger.addEventListener('click', function(){

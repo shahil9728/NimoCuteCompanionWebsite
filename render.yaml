@@ -34,8 +34,9 @@ services:
       #     instead of 404.html
       #   - the /robots alias below has no effect
       # /privacy and /terms deliberately do NOT rely on routing: they are real
-      # extensionless files in public/, and Render matches real files before
-      # applying any rewrite. Their Content-Type is set under headers below.
+      # extensionless files (copied from privacy.html / terms.html by
+      # scripts/clean-urls.mjs after the build), and Render matches real files
+      # before applying any rewrite. Their Content-Type is set under headers below.
       # NOTE: deliberately NO catch-all `/* -> /index.html` rewrite.
       # That returned the homepage with HTTP 200 for every unknown URL
       # (a "soft 404"), which Google treats as a crawl-quality problem.
@@ -82,8 +83,9 @@ services:
         name: Cache-Control
         value: public, max-age=604800
 
-      # /privacy and /terms are extensionless files, so Render cannot infer a
-      # MIME type. Without this they download instead of rendering.
+      # /privacy and /terms are extensionless files (scripts/clean-urls.mjs), so
+      # Render cannot infer a MIME type. Without this they download instead of
+      # rendering. /privacy-policy and /terms-of-service are redirect stubs in public/.
       - path: /privacy
         name: Content-Type
         value: text/html; charset=utf-8
@@ -125,6 +127,9 @@ services:
         name: Content-Type
         value: text/html; charset=utf-8
       - path: /nimo-vs-loona
+        name: Content-Type
+        value: text/html; charset=utf-8
+      - path: /nimo-vs-timo
         name: Content-Type
         value: text/html; charset=utf-8
       - path: /nimo-vs-voice-assistants

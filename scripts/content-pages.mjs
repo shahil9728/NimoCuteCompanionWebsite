@@ -15,5 +15,10 @@ export const CONTENT_PAGES = [
   'nimo-vs-eilik',
   'nimo-vs-vector',
   'nimo-vs-loona',
+  'nimo-vs-timo',
   'nimo-vs-voice-assistants',
 ];
+
+// Legal pages: built the same way (<slug>.html at the root, extensionless copy after the
+// build) so they share partials/analytics.html, but they aren't SEO content.
+export const LEGAL_PAGES = ['privacy', 'terms'];

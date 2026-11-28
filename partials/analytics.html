@@ -1,0 +1,37 @@
+<!-- Tracking tags: Google tag / GA4 and Microsoft Clarity. This file is the only copy:
+     index.html, 404.html, privacy.html and terms.html include it directly, and every content
+     page gets it through partials/page-head.html. Change or remove a tag here and rebuild.
+     - Off on localhost and LAN addresses, so visits while working on the site never reach
+       either service. Without window.gtag, src/lib/analytics.ts sends no events either.
+     - gtag() and clarity() calls queue straight away, but the two scripts themselves
+       (~180 KB and ~25 KB) are fetched once the page has loaded, so they never compete with
+       the hero image and fonts on a slow phone. -->
+<script>
+  (function () {
+    var h = location.hostname;
+    if (!h || h === 'localhost' || h === '[::1]' || /\.local(host)?$/.test(h) ||
+        /^(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(h)) return;
+
+    // Google tag GT-WF4ZWBSR, feeding GA4 property G-3C9Z4YQVRT
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", "GT-WF4ZWBSR");
+    gtag("config", "G-3C9Z4YQVRT");
+
+    // Microsoft Clarity project zklkjhe3af (heatmaps and session replays)
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+
+    var load = function () {
+      [
+        "https://www.googletagmanager.com/gtag/js?id=GT-WF4ZWBSR",
+        "https://www.clarity.ms/tag/zklkjhe3af"
+      ].forEach(function (src) {
+        var s = document.createElement("script");
+        s.async = true; s.src = src;
+        document.head.appendChild(s);
+      });
+    };
+    if (document.readyState === "complete") load(); else window.addEventListener("load", load, { once: true });
+  })();
+</script>

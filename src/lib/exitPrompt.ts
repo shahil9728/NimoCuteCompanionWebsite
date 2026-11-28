@@ -78,7 +78,9 @@ export function initExitPrompt(opts: { touch: boolean; lock: () => void; unlock:
     document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && e.clientY <= 0) show('exit_intent'); });
     return;
   }
-  let maxY = 0, lastY = window.scrollY, lastT = performance.now();
+  // lastT = 0 makes the first scroll event a no-op baseline, so nothing reads scrollY during
+  // startup (that would force a full-page layout).
+  let maxY = 0, lastY = 0, lastT = 0;
   window.addEventListener('scroll', () => {
     const y = window.scrollY, t = performance.now(), dt = t - lastT;
     maxY = Math.max(maxY, y);

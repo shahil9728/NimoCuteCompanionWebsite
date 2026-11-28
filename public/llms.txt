@@ -36,11 +36,13 @@ Made by Nimo Robotics Inc. Contact: nimo.cutu@gmail.com
   designed around visual, manual and cognitive distraction, plus a general checklist
   for putting anything on a car dashboard.
 - [AI companion robots compared](https://www.heynimo.in/ai-companion-robots-compared):
-  Nimo, EMO, Eilik, Vector and Loona side by side.
+  Nimo, EMO, Eilik, Vector and Loona side by side, plus 2026 newcomers Timo, Loona
+  DeskMate, Mori and LOOI.
 - One-to-one comparisons: [Nimo vs EMO](https://www.heynimo.in/nimo-vs-emo),
   [Nimo vs Eilik](https://www.heynimo.in/nimo-vs-eilik),
   [Nimo vs Vector](https://www.heynimo.in/nimo-vs-vector),
-  [Nimo vs Loona](https://www.heynimo.in/nimo-vs-loona).
+  [Nimo vs Loona](https://www.heynimo.in/nimo-vs-loona),
+  [Nimo vs Timo](https://www.heynimo.in/nimo-vs-timo) (Timo is an in-car social robot from YiLink).
 - [Nimo vs voice assistants](https://www.heynimo.in/nimo-vs-voice-assistants): How a
   companion differs from Siri, Alexa and Google on phones, smart speakers and car
   screens. Nimo works alongside them, not instead.

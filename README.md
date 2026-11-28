@@ -14,7 +14,7 @@ Built as a lightweight **Vite + TypeScript** static site — no framework runtim
 - Interactive **playground Nimo** (`src/nimo/`) — an SVG Nimo you can pet, boop, flick, hug and tickle (mouse or touch). He has a mood that changes over time, falls asleep when ignored, remembers past visits, and has 5 tricks to find that unlock an "Adopt Nimo" button
 - Sections: Hero · What is Nimo · Little moments (desk, bedside, car, backpack) · Playground · He grows with you · Features · How it works · Before/After · Guides · FAQ · Waitlist · Footer (with a rolling Nimo)
 - SEO: canonical `https://www.heynimo.in/`, meta + Open Graph + Twitter with a **self-hosted** `og-nimo-desk-companion.jpg`, JSON‑LD graph (Organization, WebSite, WebPage, ImageObject, Product, FAQPage), image sitemap, crawler-friendly `robots.txt`, real `/privacy` + `/terms` pages, and a true 404 page. See [`SEO.md`](./SEO.md).
-- Analytics: **Google Analytics 4** (`G-3C9Z4YQVRT`) + **Google Tag** (`GT-WF4ZWBSR`) via `gtag.js`, with custom events
+- Analytics: **Google Analytics 4** (`G-3C9Z4YQVRT`) + **Google Tag** (`GT-WF4ZWBSR`) via `gtag.js`, with custom events, plus **Microsoft Clarity** heatmaps and session replays
 - Accessibility: semantic HTML, ARIA, focus states, full `prefers-reduced-motion` support
 
 ---
@@ -38,12 +38,12 @@ Built as a lightweight **Vite + TypeScript** static site — no framework runtim
 
 ```
 .
-├── index.html            # markup + <head> (SEO, gtag.js, JSON-LD)
+├── index.html            # markup + <head> (SEO, JSON-LD)
 ├── 404.html              # real 404 page (Render serves it with a 404 status)
-├── <slug>.html           # 5 SEO content pages, e.g. a-day-with-nimo.html (see SEO.md §3)
-├── partials/             # nav, footer, guide cards, dialogs shared by the content pages
-├── privacy/index.html    # /privacy
-├── terms/index.html      # /terms
+├── <slug>.html           # 11 SEO content pages, e.g. a-day-with-nimo.html (see SEO.md §3)
+├── privacy.html          # /privacy (extensionless copy made after the build)
+├── terms.html            # /terms (same)
+├── partials/             # nav, footer, guide cards, dialogs, analytics.html (the tracking tags)
 ├── SEO.md                # what's implemented + owner checklist
 ├── DESIGN.md             # palette, type, components and motion rules
 ├── email/welcome.html    # the welcome email (source of truth)
@@ -188,14 +188,18 @@ The floating **Feedback** button sends the message straight to the owner's inbox
 
 ## 📈 Google Analytics / Tag
 
-`gtag.js` is bootstrapped in `index.html` (and in `partials/page-head.html` for the content pages) and configured for both IDs:
+`gtag.js` is bootstrapped in **`partials/analytics.html`**, the only copy of the tracking tags. `index.html`, `404.html`, `privacy.html` and `terms.html` include it directly, and every content page gets it through `partials/page-head.html`, so a new page copied from an existing one is tracked automatically. It's configured for both IDs:
 
 - `G-3C9Z4YQVRT` — GA4 Measurement ID
 - `GT-WF4ZWBSR` — Google Tag
 
-It stays off on `localhost`, `127.x`, `[::1]`, `*.local` and private LAN addresses (`192.168.x`, `10.x`, `172.16–31.x`), so nothing reaches GA while you work on the site; `window.gtag` is then undefined and every helper is a no-op. The same snippet sits in `404.html` and `public/privacy`, `public/terms` (plus their `.html` copies).
+It stays off on `localhost`, `127.x`, `[::1]`, `*.local` and private LAN addresses (`192.168.x`, `10.x`, `172.16–31.x`), so nothing reaches GA while you work on the site; `window.gtag` is then undefined and every helper is a no-op.
 
-To change IDs, edit the two `gtag('config', …)` lines in each of those files. All helpers live in `src/lib/analytics.ts`; page-wide listeners (sections, link clicks, menus) in `src/lib/insights.ts`.
+`gtag()` calls queue in `dataLayer` straight away, but `gtag.js` itself (~180 KB) is only fetched once the page's `load` event fires, so it never competes with the hero image and fonts on a slow phone. The trade-off: a visitor who leaves before the page finishes loading isn't counted.
+
+**Microsoft Clarity** (heatmaps and session replays, project `zklkjhe3af`) is set up in the same file, with the same localhost/LAN guard and the same load-after-`load` rule. Clarity masks form inputs by default, so typed emails never appear in replays. It's disclosed in the privacy policy (sections 1, 3 and 4).
+
+To change IDs, edit `partials/analytics.html` and rebuild. All helpers live in `src/lib/analytics.ts`; page-wide listeners (sections, link clicks, menus) in `src/lib/insights.ts`.
 
 | Event | Parameters | Fires when |
 |---|---|---|

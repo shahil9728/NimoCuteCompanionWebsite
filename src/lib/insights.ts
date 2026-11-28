@@ -25,7 +25,10 @@ export function initInsights() {
   };
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
   window.addEventListener('scroll', onScroll, { passive: true });
-  check();
+  // First check just after the first paint. Reading positions while the page is still being
+  // set up forces an extra full-page layout in the middle of startup (hundreds of ms on a
+  // slow phone).
+  requestAnimationFrame(() => setTimeout(check, 0));
 
   // Link clicks, tagged by where on the page they happened.
   document.addEventListener('click', (e) => {

@@ -17,19 +17,4 @@
   // Already on the waitlist in this browser? Mark it before first paint (nav says "On the list").
   try { if (localStorage.getItem('nimo_joined') === '1' || JSON.parse(localStorage.getItem('nimo_waitlist') || '[]').length) document.documentElement.classList.add('is-joined'); } catch (e) {}
 </script>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=GT-WF4ZWBSR"></script>
-<script>
-  // Off on localhost and LAN addresses, so visits while working on the site never reach GA.
-  // Without window.gtag, src/lib/analytics.ts sends no events either.
-  (function () {
-    var h = location.hostname;
-    if (!h || h === 'localhost' || h === '[::1]' || /\.local(host)?$/.test(h) ||
-        /^(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(h)) return;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { dataLayer.push(arguments); };
-    gtag("js", new Date());
-    gtag("config", "GT-WF4ZWBSR");
-    gtag("config", "G-3C9Z4YQVRT");
-  })();
-</script>
+<!--#include partials/analytics.html-->

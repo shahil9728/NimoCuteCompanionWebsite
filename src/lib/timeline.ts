@@ -31,6 +31,6 @@ export function initTimeline() {
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
-    update();
+    queue(); // first paint of the line in the next frame, not as a forced layout mid-startup
   });
 }

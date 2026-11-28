@@ -137,6 +137,7 @@ section{position:relative}
 /* headline across the top, then the line beside the form, then a wide photo */
 .hero{padding:clamp(108px,11vw,140px) 0 clamp(48px,6vw,80px)}
 .hero .eyebrow{color:var(--blue);font-weight:600}
+.hero h1 .eyebrow{font-family:var(--font-body);letter-spacing:normal;text-wrap:pretty}
 .hero h1{font-size:clamp(44px,6.4vw,86px);line-height:1.02}
 .hero-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,64px);align-items:start;margin-top:clamp(20px,2.4vw,32px)}
 .hero-side .sub{grid-row:1 / span 3;color:var(--muted);font-size:clamp(17px,1.4vw,19px);line-height:1.6;max-width:46ch}

@@ -206,22 +206,7 @@
   // Already on the waitlist in this browser? Mark it before first paint (nav says "On the list").
   try { if (localStorage.getItem('nimo_joined') === '1' || JSON.parse(localStorage.getItem('nimo_waitlist') || '[]').length) document.documentElement.classList.add('is-joined'); } catch (e) {}
 </script>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=GT-WF4ZWBSR"></script>
-<script>
-  // Off on localhost and LAN addresses, so visits while working on the site never reach GA.
-  // Without window.gtag, src/lib/analytics.ts sends no events either.
-  (function () {
-    var h = location.hostname;
-    if (!h || h === 'localhost' || h === '[::1]' || /\.local(host)?$/.test(h) ||
-        /^(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(h)) return;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { dataLayer.push(arguments); };
-    gtag("js", new Date());
-    gtag("config", "GT-WF4ZWBSR");
-    gtag("config", "G-3C9Z4YQVRT");
-  })();
-</script>
+<!--#include partials/analytics.html-->
 </head>
 <body>
 <a href="#waitlist" class="skip">Skip to waitlist</a>
@@ -234,8 +219,9 @@
 <section class="hero" aria-label="Introducing Nimo">
   <div class="wrap">
     <div class="hero-copy">
-      <p class="eyebrow">Meet Nimo — your AI desk &amp; dashboard companion</p>
-      <h1>Your new best friend.<br>Desk to dashboard.</h1>
+      <!-- The eyebrow line is part of the H1 so the page's main heading names what Nimo is
+           (search engines weigh the H1); it still looks like the small blue eyebrow. -->
+      <h1><span class="eyebrow">Meet Nimo, the AI companion robot for your desk &amp; car dashboard</span>Your new best friend.<br>Desk to dashboard.</h1>
       <div class="hero-side">
         <p class="sub">Nimo brings a little personality to your day. He notices, reacts, and grows into a familiar face on your desk and on your dashboard.</p>
         <form class="waitlist-form" data-loc="hero" novalidate>

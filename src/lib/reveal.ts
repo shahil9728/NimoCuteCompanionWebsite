@@ -17,13 +17,20 @@ export function initReveal(selector: string, exclude?: string) {
     });
   }, { rootMargin: '0px 0px -8% 0px' });
 
-  const vh = window.innerHeight;
+  // Already on screen at load: leave it alone so nothing above the fold flickers. A one-shot
+  // observer answers "on screen?" for every element in its first callback, computed with the
+  // first paint, instead of a getBoundingClientRect per element that would force a full-page
+  // layout in the middle of startup.
+  const first = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      first.unobserve(entry.target);
+      if (entry.isIntersecting) return;
+      entry.target.classList.add('will-reveal');
+      io.observe(entry.target);
+    });
+  });
   document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
     if (exclude && el.closest(exclude)) return;
-    // Already on screen at load: leave it alone so nothing above the fold flickers.
-    const r = el.getBoundingClientRect();
-    if (r.top < vh && r.bottom > 0) return;
-    el.classList.add('will-reveal');
-    io.observe(el);
+    first.observe(el);
   });
 }

@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { notifyOwner } from './notify';
 import { sendWelcomeEmail } from './welcome';
 
@@ -17,11 +17,23 @@ const url = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://ymzdchbgtk
 const anon = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || 'sb_publishable_wcreCwzQjd3XLcpTk28KbQ_dfFiiEPt';
 const TABLE = (import.meta.env.VITE_WAITLIST_TABLE as string) || 'waitlist';
 
-let client: SupabaseClient | null = null;
-if (url && anon) {
-  client = createClient(url, anon);
-} else {
+const configured = Boolean(url && anon);
+if (!configured) {
   console.warn('[Nimo] Supabase anon key not set — waitlist stores locally only. Set VITE_SUPABASE_ANON_KEY to persist.');
+}
+
+// supabase-js is ~60 KB gzipped, most of the site's JavaScript. It's only needed when
+// someone submits a form or the count is fetched after load, so it's its own chunk,
+// downloaded on first use instead of on every page load. null = unconfigured or failed to load.
+let clientPromise: Promise<SupabaseClient | null> | null = null;
+function getClient(): Promise<SupabaseClient | null> {
+  if (!configured) return Promise.resolve(null);
+  if (!clientPromise) {
+    clientPromise = import('@supabase/supabase-js')
+      .then(({ createClient }) => createClient(url, anon))
+      .catch((e) => { console.error('[Nimo] Could not load Supabase:', e); clientPromise = null; return null; });
+  }
+  return clientPromise;
 }
 
 export interface WaitlistResult { ok: boolean; already?: boolean; error?: string }
@@ -35,9 +47,10 @@ export async function joinWaitlist(email: string, source = 'website'): Promise<W
   } catch { /* ignore */ }
 
   // Save in Supabase (primary store).
-  let dbOk = !client;              // if unconfigured, treat as ok (local-only)
+  const client = await getClient();
+  let dbOk = !configured;          // if unconfigured, treat as ok (local-only)
   let already = false;
-  let dbError: string | undefined;
+  let dbError: string | undefined = configured && !client ? 'Could not load the database client' : undefined;
   if (client) {
     const { error } = await client.from(TABLE).insert({ email, source });
     if (!error) {
@@ -71,6 +84,7 @@ export async function joinWaitlist(email: string, source = 'website'): Promise<W
 
 // Feedback button messages (supabase/feedback.sql). Insert-only backup of the email.
 export async function saveFeedback(message: string, email: string, page: string): Promise<boolean> {
+  const client = await getClient();
   if (!client) return false;
   try {
     const { error } = await client.from('feedback').insert({ message, email: email || null, page });
@@ -83,6 +97,7 @@ export async function saveFeedback(message: string, email: string, page: string)
 
 // Post-signup survey answers (supabase/waitlist_survey.sql). Insert-only; failures are ignored.
 export async function saveSurvey(email: string, answers: Record<string, unknown>, location: string): Promise<boolean> {
+  const client = await getClient();
   if (!client) return false;
   try {
     const { error } = await client.from('waitlist_survey').insert({ email, answers, location });
@@ -96,6 +111,7 @@ export async function saveSurvey(email: string, answers: Record<string, unknown>
 // Real signup count via the `waitlist_count()` RPC (supabase/waitlist_count.sql).
 // RLS blocks reading rows, so this function is the only way to count them. null = unavailable.
 export async function fetchWaitlistCount(): Promise<number | null> {
+  const client = await getClient();
   if (!client) return null;
   try {
     const { data, error } = await client.rpc('waitlist_count');

@@ -54,7 +54,8 @@ import { nimoArt, type NimoFace } from './nimo/faceArt';
   /* ---------- Nav scrolled state + mobile menu ---------- */
   var nav=document.getElementById('nav');
   var onScrollNav=function(){ nav.classList.toggle('scrolled', window.scrollY>24); };
-  onScrollNav(); window.addEventListener('scroll', onScrollNav, {passive:true});
+  // First run in the next frame: scrollY read now would force a full-page layout mid-startup.
+  requestAnimationFrame(onScrollNav); window.addEventListener('scroll', onScrollNav, {passive:true});
   var burger=document.getElementById('burger'), menu=document.getElementById('mobileMenu');
   function closeMenu(){ if(menu){menu.classList.remove('open'); burger.setAttribute('aria-expanded','false');} }
   if(burger){ burger.addEventListener('click', function(){
@@ -136,8 +137,10 @@ import { nimoArt, type NimoFace } from './nimo/faceArt';
   }
 
   /* ---------- Emotions: playground Nimo (src/nimo) ----------
-     Its one-time setup costs a few hundred ms, so it runs while the page is idle after load
-     rather than mid-scroll. Scrolling close before then still starts it straight away. */
+     Its one-time setup costs a few hundred ms. On desktop it runs while the page is idle after
+     load rather than mid-scroll. On phones that idle moment falls inside the first seconds of
+     the visit (slower CPU, page still settling), so there it waits until the section is about
+     a screen and a half away. Scrolling close always starts it straight away. */
   (function(){
     var sec=document.getElementById('emotions'); if(!sec) return;
     var started=false, io=null;
@@ -149,8 +152,9 @@ import { nimoArt, type NimoFace } from './nimo/faceArt';
     if(!('IntersectionObserver' in window)){ load(); return; }
     io=new IntersectionObserver(function(en){
       if(en.some(function(x){ return x.isIntersecting; })) load();
-    },{rootMargin:'600px 0px'});
+    },{rootMargin:(TOUCH?'1200px':'600px')+' 0px'});
     io.observe(sec);
+    if(TOUCH) return;
     var idle=function(){ if('requestIdleCallback' in window) requestIdleCallback(load,{timeout:3000}); else setTimeout(load,1500); };
     if(document.readyState==='complete') idle(); else window.addEventListener('load', idle, {once:true});
   })();

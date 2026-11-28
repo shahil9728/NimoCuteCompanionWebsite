@@ -3,7 +3,7 @@ import { resolve } from 'path';
 import { readFileSync } from 'fs';
 // SEO content pages (<slug>.html at the root). scripts/clean-urls.mjs (postbuild)
 // copies each to an extensionless file so Render serves it at /<slug>.
-import { CONTENT_PAGES } from './scripts/content-pages.mjs';
+import { CONTENT_PAGES, LEGAL_PAGES } from './scripts/content-pages.mjs';
 
 // <!--#include partials/x.html--> -> that file's contents, in dev and build.
 // Every page shares its nav and footer this way; content pages also share head
@@ -32,9 +32,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        // /privacy and /terms ship verbatim from public/ (see scripts + render.yaml)
         notfound: resolve(__dirname, '404.html'),
-        ...Object.fromEntries(CONTENT_PAGES.map((slug) => [slug, resolve(__dirname, `${slug}.html`)])),
+        ...Object.fromEntries([...CONTENT_PAGES, ...LEGAL_PAGES].map((slug) => [slug, resolve(__dirname, `${slug}.html`)])),
       },
     },
   },

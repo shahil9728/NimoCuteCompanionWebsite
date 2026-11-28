@@ -9,6 +9,7 @@
     "build": "vite build",
     "postbuild": "node scripts/clean-urls.mjs",
     "preview": "vite preview --host",
+    "indexnow": "node scripts/indexnow.mjs",
     "email:script": "node scripts/build-apps-script.mjs"
   },
   "dependencies": {

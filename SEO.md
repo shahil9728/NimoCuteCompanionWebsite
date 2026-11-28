@@ -40,7 +40,7 @@ The footer's Privacy, Terms, Cookies, About, Careers and Contact links all point
 - `/terms` — waitlist terms, pre-production disclaimers, IP, liability
 - Contact is a real `mailto:`, and the remaining links go to real sections
 
-These two pages ship as **extensionless files** (`public/privacy`, `public/terms`) rather than as `privacy/index.html`. That is deliberate: this Render service syncs `headers` from `render.yaml` but not `routes`, so the dashboard's `/* -> /index.html` catch-all swallows any path that is not a real file — which made `/privacy` serve the homepage. Real files are matched before any rewrite, so the extensionless form works regardless. `render.yaml` sets their `Content-Type`, since Render cannot infer it without a file extension. `/privacy.html` and `/terms.html` are emitted alongside as aliases.
+(Nov 2026: `privacy.html` and `terms.html` now live at the root and go through the build like the content pages, so they share `partials/analytics.html`; `scripts/clean-urls.mjs` makes the extensionless copies. The reasoning below still holds.) These two pages ship as **extensionless files** (`public/privacy`, `public/terms`) rather than as `privacy/index.html`. That is deliberate: this Render service syncs `headers` from `render.yaml` but not `routes`, so the dashboard's `/* -> /index.html` catch-all swallows any path that is not a real file — which made `/privacy` serve the homepage. Real files are matched before any rewrite, so the extensionless form works regardless. `render.yaml` sets their `Content-Type`, since Render cannot infer it without a file extension. `/privacy.html` and `/terms.html` are emitted alongside as aliases.
 
 Both new pages are in the sitemap, canonicalised, and have their own JSON-LD.
 
@@ -95,6 +95,9 @@ Ten light pages so the domain can rank for more than its own name. They load `ma
 | `/nimo-vs-vector` | Vector robot alternative |
 | `/nimo-vs-loona` | Loona alternative, pet robot |
 | `/nimo-vs-voice-assistants` | companion vs Siri / Alexa / Google, CarPlay and smart speakers |
+| `/nimo-vs-timo` | Timo robot (YiLink's in-car social robot, Kickstarter Sept 2026), Timo alternative, car dashboard robot (added Nov 2026) |
+
+The hub also has a "New in 2026" section (Nov 2026) with Timo, Loona DeskMate, Mori and LOOI, so it can rank for the robots people search now. Its FAQ no longer says Nimo is the only car robot: Timo is designed for the car too.
 
 **How they're built**
 - Each page is `<slug>.html` at the repo root and a Vite entry (list in `scripts/content-pages.mjs`). Shared head tags, nav, footer, guide cards and dialogs live in `partials/` and are pulled in with `<!--#include partials/x.html-->` by a small plugin in `vite.config.ts` (partials can include partials).
@@ -110,7 +113,32 @@ Ten light pages so the domain can rank for more than its own name. They load `ma
 ## 4. Getting impressions (off-page, after deploy)
 
 1. **Google Search Console:** resubmit `sitemap.xml`, then URL Inspection → Request indexing for each new page. Do the same in **Bing Webmaster Tools** (it also feeds ChatGPT search and Copilot).
-2. **Delete the Render dashboard catch-all** (section 1). Until then, typos return the homepage with a 200.
+2. ~~**Delete the Render dashboard catch-all**~~ Done: unknown URLs return a real 404 now (checked Nov 2026). One dashboard leftover remains, see section 5.
 3. **Real footage beats everything.** Short clips of the working prototype's eyes (Reels, Shorts, X) that link to `/a-day-with-nimo` give Google and people a reason to visit.
 4. **Backlinks:** Product Hunt "coming soon", BetaList, a Hackaday.io build log, Show HN, r/gadgets, r/robotics, r/esp32. A build log is the most natural place for a link.
 5. **Keep publishing:** one new page every 2 to 4 weeks (a build log entry, "best car gadgets for road trips", "gift ideas for drivers"). Check Search Console's Queries report monthly and write for the questions people already search.
+
+## 5. November 2026 pass
+
+**Homepage H1.** The small blue line above the headline is now part of the `<h1>` ("Meet Nimo, the AI companion robot for your desk & car dashboard"), so the main heading names what Nimo is. It looks the same as before.
+
+**Mobile speed (PageSpeed mobile LCP was 4.7 s).** Measured locally with Lighthouse 13.6 (the version PageSpeed uses), mobile emulation:
+
+| Page | Before | After |
+|---|---|---|
+| Home: LCP / FCP | 4.3 s / 1.7 s | 2.3 s / 0.8-1.2 s |
+| Content pages: LCP | not measured | 2.0 s (score 92-97) |
+
+What changed:
+- `gtag.js` (~180 KB) and Clarity load after the page's `load` event instead of competing with the hero image and fonts (`partials/analytics.html`).
+- `supabase-js` (~60 KB gzipped, most of the site's JS) is its own chunk, loaded on first use (form submit, feedback, survey, the delayed count fetch), not on every page load. Shared JS per page went from 69 KB to 10 KB.
+- Startup code no longer reads layout (`getBoundingClientRect`, `scrollY`) while the page is still being set up; those reads forced extra full-page layouts. `reveal.ts` uses an IntersectionObserver's first callback instead.
+- On touch devices the homepage playground mounts when you scroll near it, not while the page is settling.
+
+Field data (Core Web Vitals from real Chrome users) shows "No data" because traffic is still low, so these numbers don't affect rankings yet. They do affect how fast the page feels on a phone.
+
+**Microsoft Clarity** added to every page (see README), and disclosed in the privacy policy. Both tracking tags live in one file, `partials/analytics.html`, which every page includes, so new pages copied from an existing one are tracked automatically.
+
+**IndexNow.** `public/668842433e4c9bd12a4c261ddffb5a95.txt` is the key file. After every deploy, run `npm run indexnow` (all sitemap URLs) or `npm run indexnow -- /nimo-vs-timo` (specific paths). Bing, Yandex, Seznam and Naver then recrawl within minutes. Bing's index also feeds ChatGPT search, which is already a top traffic source.
+
+**`/privacy/` and `/terms/` (with a trailing slash) redirect to themselves forever.** `/privacy` and `/terms` work; only the slash versions loop. This can't be fixed in code: it's a redirect rule saved in the Render dashboard (most likely `/privacy → /privacy/` and `/terms → /terms/` from the August attempt to serve them as folders). Render matches the rule with or without the slash, so the slash version redirects to itself. Fix: Render → the service → **Redirects/Rewrites** → delete any rule whose source is `/privacy` or `/terms`. Keep `/privacy-policy → /privacy` and `/terms-of-service → /terms` if they're there. Nothing on the site links to the slash versions, so this is low priority.
